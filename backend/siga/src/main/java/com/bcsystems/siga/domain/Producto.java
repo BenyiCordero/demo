@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
@@ -75,4 +76,9 @@ public class Producto {
     @DocumentReference(lazy = true, lookup = "{ 'producto.$id' : ?#{#self._id} }")
     @Builder.Default
     private List<InventarioSucursal> inventarioSucursales = new ArrayList<>();
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("categoria.idCategoria")
+    @Indexed
+    private Integer categoriaIdCategoria;
 }

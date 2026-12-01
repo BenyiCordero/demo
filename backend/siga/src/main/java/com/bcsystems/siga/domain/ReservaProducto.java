@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
@@ -16,7 +17,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Document("reserva_producto")
-@CompoundIndex(name = "uk_reserva_caja_producto", def = "{'caja': 1, 'idProducto': 1}", unique = true)
+@CompoundIndex(name = "uk_reserva_caja_producto", def = "{'cajaIdCaja': 1, 'idProducto': 1}", unique = true)
 public class ReservaProducto {
 
     @Id
@@ -40,4 +41,13 @@ public class ReservaProducto {
 
 
     private LocalDateTime expiraEn;
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("caja.idCaja")
+    @Indexed
+    private Integer cajaIdCaja;
+
+    @RefValue("caja.sucursal.idSucursal")
+    @Indexed
+    private Integer cajaSucursalIdSucursal;
 }

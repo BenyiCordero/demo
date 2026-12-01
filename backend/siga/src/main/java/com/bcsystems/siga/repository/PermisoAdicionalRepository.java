@@ -1,20 +1,15 @@
 package com.bcsystems.siga.repository;
 
+import com.bcsystems.siga.repository.support.SigaRepository;
 import com.bcsystems.siga.domain.PermisoAdicional;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface PermisoAdicionalRepository extends JpaRepository<PermisoAdicional, Integer> {
+public interface PermisoAdicionalRepository extends SigaRepository<PermisoAdicional> {
 
     List<PermisoAdicional> findByPersonaIdPersona(Integer idPersona);
 
-    @Modifying
-    @Query("delete from PermisoAdicional pa where pa.persona.idPersona = :idPersona")
-    void deleteByPersonaIdPersona(@Param("idPersona") Integer idPersona);
+    void deleteByPersonaIdPersona(Integer idPersona);
 }

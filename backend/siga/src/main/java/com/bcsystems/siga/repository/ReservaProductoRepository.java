@@ -1,9 +1,7 @@
 package com.bcsystems.siga.repository;
 
+import com.bcsystems.siga.repository.support.SigaRepository;
 import com.bcsystems.siga.domain.ReservaProducto;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -11,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ReservaProductoRepository extends JpaRepository<ReservaProducto, Integer> {
+public interface ReservaProductoRepository extends SigaRepository<ReservaProducto> {
 
     List<ReservaProducto> findByCajaIdCaja(Integer idCaja);
 
@@ -23,10 +21,13 @@ public interface ReservaProductoRepository extends JpaRepository<ReservaProducto
 
     Optional<ReservaProducto> findByCajaIdCajaAndIdProducto(Integer idCaja, Integer idProducto);
 
-    @Query("SELECT COALESCE(SUM(r.cantidad), 0) FROM ReservaProducto r " +
-           "WHERE r.idProducto = :idProducto AND r.caja.sucursal.idSucursal = :idSucursal " +
-           "AND r.expiraEn > :now")
-    java.math.BigDecimal sumCantidadReservada(@Param("idProducto") Integer idProducto,
-                                 @Param("idSucursal") Integer idSucursal,
-                                 @Param("now") LocalDateTime now);
+    List<ReservaProducto> findByIdProductoAndCajaSucursalIdSucursalAndExpiraEnAfter(
+            Integer idProducto, Integer idSucursal, LocalDateTime now);
+
+    default java.math.BigDecimal sumCantidadReservada(Integer idProducto, Integer idSucursal, LocalDateTime now) {
+        return findByIdProductoAndCajaSucursalIdSucursalAndExpiraEnAfter(idProducto, idSucursal, now).stream()
+                .map(ReservaProducto::getCantidad)
+                .filter(java.util.Objects::nonNull)
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+    }
 }

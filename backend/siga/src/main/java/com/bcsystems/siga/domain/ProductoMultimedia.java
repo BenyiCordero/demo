@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Getter @Setter @Builder
 @AllArgsConstructor @NoArgsConstructor
 @Document("producto_multimedia")
-@CompoundIndex(name = "idx_producto_multimedia_producto_orden", def = "{'producto': 1, 'orden': 1}")
+@CompoundIndex(name = "idx_producto_multimedia_producto_orden", def = "{'productoIdProducto': 1, 'orden': 1}")
 public class ProductoMultimedia {
     @Id
     private String id;
@@ -46,4 +47,9 @@ public class ProductoMultimedia {
     @CreatedDate
 
     private LocalDateTime fechaSubida;
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("producto.idProducto")
+    @Indexed
+    private Integer productoIdProducto;
 }

@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -56,4 +57,13 @@ public class Credito {
 
     @DBRef(lazy = true)
     private Persona usuario;
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("venta.idVenta")
+    @Indexed
+    private Integer ventaIdVenta;
+
+    @RefValue("cliente.idCliente")
+    @Indexed
+    private Integer clienteIdCliente;
 }

@@ -1,11 +1,11 @@
 package com.bcsystems.siga.repository;
 
+import com.bcsystems.siga.repository.support.SigaRepository;
 import com.bcsystems.siga.domain.MovimientoCredito;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface MovimientoCreditoRepository extends JpaRepository<MovimientoCredito, Integer> {
+public interface MovimientoCreditoRepository extends SigaRepository<MovimientoCredito> {
 
     List<MovimientoCredito> findByCreditoIdCreditoOrderByFechaDesc(Integer idCredito);
 

@@ -48,7 +48,7 @@ public class RolServiceImpl implements RolService {
             throw new InvalidEntryException("Ya existe un rol con ese nombre");
         }
 
-        Set<Permiso> permisos = new HashSet<>(permisoRepository.findAllById(request.permisos()));
+        Set<Permiso> permisos = new HashSet<>(permisoRepository.findAllByIntegerIds(request.permisos()));
         if (permisos.isEmpty()) {
             throw new InvalidEntryException("Debe seleccionar al menos un permiso");
         }
@@ -79,7 +79,7 @@ public class RolServiceImpl implements RolService {
             throw new InvalidEntryException("Ya existe un rol con ese nombre");
         }
 
-        Set<Permiso> permisos = new HashSet<>(permisoRepository.findAllById(request.permisos()));
+        Set<Permiso> permisos = new HashSet<>(permisoRepository.findAllByIntegerIds(request.permisos()));
         if (permisos.isEmpty()) {
             throw new InvalidEntryException("Debe seleccionar al menos un permiso");
         }

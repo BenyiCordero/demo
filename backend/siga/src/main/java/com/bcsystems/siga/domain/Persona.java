@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
@@ -55,4 +56,9 @@ public class Persona {
     @DocumentReference(lazy = true, lookup = "{ 'persona.$id' : ?#{#self._id} }")
     @Builder.Default
     private List<PermisoAdicional> permisosAdicionales = new ArrayList<>();
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("rol.idRol")
+    @Indexed
+    private Integer rolIdRol;
 }

@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -17,7 +18,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Document("inventario_sucursal")
-@CompoundIndex(name = "uk_inventario_producto_sucursal", def = "{'producto': 1, 'sucursal': 1}", unique = true)
+@CompoundIndex(name = "uk_inventario_producto_sucursal", def = "{'productoIdProducto': 1, 'sucursalIdSucursal': 1}", unique = true)
 public class InventarioSucursal {
 
     @Id
@@ -45,4 +46,13 @@ public class InventarioSucursal {
     @LastModifiedDate
 
     private LocalDateTime fechaActualizacion;
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("producto.idProducto")
+    @Indexed
+    private Integer productoIdProducto;
+
+    @RefValue("sucursal.idSucursal")
+    @Indexed
+    private Integer sucursalIdSucursal;
 }

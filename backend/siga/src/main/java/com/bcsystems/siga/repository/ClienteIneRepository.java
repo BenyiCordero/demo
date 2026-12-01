@@ -1,10 +1,10 @@
 package com.bcsystems.siga.repository;
 
+import com.bcsystems.siga.repository.support.SigaRepository;
 import com.bcsystems.siga.domain.ClienteIne;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface ClienteIneRepository extends JpaRepository<ClienteIne, Integer> {
+public interface ClienteIneRepository extends SigaRepository<ClienteIne> {
     Optional<ClienteIne> findByClienteIdCliente(Integer idCliente);
 }

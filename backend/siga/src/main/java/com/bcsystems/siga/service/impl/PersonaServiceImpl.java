@@ -171,7 +171,7 @@ public class PersonaServiceImpl implements PersonaService {
     }
 
     private void guardarPermisosAdicionales(Persona persona, List<Integer> permisosIds) {
-        List<Permiso> permisos = permisoRepository.findAllById(permisosIds);
+        List<Permiso> permisos = permisoRepository.findAllByIntegerIds(permisosIds);
         for (Permiso permiso : permisos) {
             PermisoAdicional pa = PermisoAdicional.builder()
                     .persona(persona)

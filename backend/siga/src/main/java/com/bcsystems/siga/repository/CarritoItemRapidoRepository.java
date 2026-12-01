@@ -1,22 +1,20 @@
 package com.bcsystems.siga.repository;
 
+import com.bcsystems.siga.repository.support.SigaRepository;
 import com.bcsystems.siga.domain.CarritoItemRapido;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Repository
-public interface CarritoItemRapidoRepository extends JpaRepository<CarritoItemRapido, Integer> {
+public interface CarritoItemRapidoRepository extends SigaRepository<CarritoItemRapido> {
 
     List<CarritoItemRapido> findByCajaIdCaja(Integer idCaja);
 
-    @Transactional
-    @Modifying
-    @Query(value = "DELETE FROM carrito_item_rapido WHERE id_caja = :idCaja", nativeQuery = true)
-    void deleteByCajaIdCajaNative(@Param("idCaja") Integer idCaja);
+    void deleteByCajaIdCaja(Integer idCaja);
+
+    /** Antes era una consulta nativa; se conserva el nombre para no tocar los servicios. */
+    default void deleteByCajaIdCajaNative(Integer idCaja) {
+        deleteByCajaIdCaja(idCaja);
+    }
 }

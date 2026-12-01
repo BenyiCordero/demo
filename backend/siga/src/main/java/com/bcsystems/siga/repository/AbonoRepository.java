@@ -1,15 +1,13 @@
 package com.bcsystems.siga.repository;
 
+import com.bcsystems.siga.repository.support.SigaRepository;
 import com.bcsystems.siga.domain.Abono;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public interface AbonoRepository extends JpaRepository<Abono, Integer> {
+public interface AbonoRepository extends SigaRepository<Abono> {
 
     List<Abono> findByCreditoIdCreditoOrderByFechaDesc(Integer idCredito);
 
@@ -17,6 +15,7 @@ public interface AbonoRepository extends JpaRepository<Abono, Integer> {
 
     Optional<Abono> findFirstByCreditoClienteIdClienteOrderByFechaDesc(Integer idCliente);
 
-    @Query("SELECT MAX(a.fecha) FROM Abono a WHERE a.credito.cliente.idCliente = :idCliente")
-    Optional<LocalDateTime> findMaxFechaByCliente(@Param("idCliente") Integer idCliente);
+    default Optional<LocalDateTime> findMaxFechaByCliente(Integer idCliente) {
+        return findFirstByCreditoClienteIdClienteOrderByFechaDesc(idCliente).map(Abono::getFecha);
+    }
 }

@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -31,4 +32,9 @@ public class PromocionDetalle {
 
     @Builder.Default
     private Integer cantidad = 1;
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("promocion.idPromocion")
+    @Indexed
+    private Integer promocionIdPromocion;
 }

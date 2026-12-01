@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
@@ -55,4 +56,13 @@ public class MovimientoStock {
     @CreatedDate
 
     private LocalDateTime fechaMovimiento;
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("producto.idProducto")
+    @Indexed
+    private Integer productoIdProducto;
+
+    @RefValue("sucursal.idSucursal")
+    @Indexed
+    private Integer sucursalIdSucursal;
 }

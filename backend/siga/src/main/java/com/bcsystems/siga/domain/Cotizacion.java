@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.ReadOnlyProperty;
@@ -76,4 +77,9 @@ public class Cotizacion {
     @DocumentReference(lazy = true, lookup = "{ 'cotizacion.$id' : ?#{#self._id} }")
     @Builder.Default
     private List<CotizacionDetalle> detalles = new ArrayList<>();
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("cliente.idCliente")
+    @Indexed
+    private Integer clienteIdCliente;
 }
