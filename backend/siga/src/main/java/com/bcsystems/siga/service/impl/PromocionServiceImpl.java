@@ -111,25 +111,22 @@ public class PromocionServiceImpl implements PromocionService {
 
         calcularPrecios(promocion, request);
 
-        if (request.tipo() == TipoPromocion.COMBO) {
-            promocion.getDetalles().clear();
-            if (request.detalles() != null) {
-                Promocion finalPromocion = promocion;
-                List<PromocionDetalle> detalles = request.detalles().stream()
-                        .map(d -> PromocionDetalle.builder()
-                                .promocion(finalPromocion)
-                                .producto(productoRepository.findById(d.idProducto())
-                                        .orElseThrow(() -> new NotFoundException("Producto no encontrado: " + d.idProducto())))
-                                .cantidad(d.cantidad() != null ? d.cantidad() : 1)
-                                .build())
-                        .collect(Collectors.toList());
-                promocion.getDetalles().addAll(detalles);
-            }
-        } else {
-            promocion.getDetalles().clear();
-        }
-
         Promocion saved = promocionRepository.save(promocion);
+
+        // Sin cascada/orphanRemoval en Mongo: se reemplazan los detalles explícitamente.
+        promocionDetalleRepository.deleteByPromocionIdPromocion(saved.getIdPromocion());
+        List<PromocionDetalle> nuevos = List.of();
+        if (request.tipo() == TipoPromocion.COMBO && request.detalles() != null) {
+            nuevos = promocionDetalleRepository.saveAll(request.detalles().stream()
+                    .map(d -> PromocionDetalle.builder()
+                            .promocion(saved)
+                            .producto(productoRepository.findById(d.idProducto())
+                                    .orElseThrow(() -> new NotFoundException("Producto no encontrado: " + d.idProducto())))
+                            .cantidad(d.cantidad() != null ? d.cantidad() : 1)
+                            .build())
+                    .collect(Collectors.toList()));
+        }
+        saved.setDetalles(nuevos);
         promocion = saved;
 
         return toResponse(promocion);

@@ -147,6 +147,8 @@ public class RecepcionServiceImpl implements RecepcionService {
 
         recepcion.setTotalMetros(totalMetros);
         recepcion = recepcionRepository.save(recepcion);
+        // Sin cascada en Mongo: los detalles se guardan explícitamente tras el padre.
+        recepcionDetalleRepository.saveAll(recepcion.getDetalles());
         finanzasService.registrarCompra(recepcion.getIdRecepcion(), totalCompra, request.idTipoPago(),
                 request.idSucursal(), recepcion.getFolio());
 

@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -36,4 +37,9 @@ public class CotizacionDetalle {
 
 
     private Double subtotal;
+
+    // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
+    @RefValue("cotizacion.idCotizacion")
+    @Indexed
+    private Integer cotizacionIdCotizacion;
 }

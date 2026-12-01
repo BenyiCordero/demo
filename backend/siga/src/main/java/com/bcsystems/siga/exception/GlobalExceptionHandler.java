@@ -1,5 +1,8 @@
 package com.bcsystems.siga.exception;
 
+import org.springframework.data.mongodb.UncategorizedMongoDbException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import com.mongodb.MongoException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,11 +30,23 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleDataIntegrity(DataIntegrityViolationException ex) {
         String message = "Ya existe un registro con ese valor único";
-        if (ex.getMessage() != null && ex.getMessage().contains("Duplicate entry")) {
+        if (ex.getMessage() != null && (ex.getMessage().contains("Duplicate entry") || ex.getMessage().contains("E11000"))) {
             message = "El valor ya existe en la base de datos";
         }
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("error", message));
+    }
+
+    /** Dos peticiones modificaron a la vez el mismo documento (@Version) o Mongo abortó la transacción por conflicto. */
+    @ExceptionHandler({OptimisticLockingFailureException.class, UncategorizedMongoDbException.class})
+    public ResponseEntity<Map<String, String>> handleConcurrency(Exception ex) {
+        boolean transitorio = ex instanceof OptimisticLockingFailureException
+                || (ex.getCause() instanceof MongoException me && me.hasErrorLabel("TransientTransactionError"));
+        if (!transitorio) {
+            return handleGeneral(ex);
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", "El registro fue modificado por otra operación al mismo tiempo. Intenta de nuevo."));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

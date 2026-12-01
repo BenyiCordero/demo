@@ -1,5 +1,6 @@
 package com.bcsystems.siga.domain;
 
+import org.springframework.data.annotation.Version;
 import com.bcsystems.siga.mongo.RefValue;
 import com.bcsystems.siga.mongo.AutoIncrement;
 import org.springframework.data.annotation.Id;
@@ -23,6 +24,10 @@ public class InventarioSucursal {
 
     @Id
     private String id;
+
+    /** Bloqueo optimista: evita pisar saldos/stock si dos peticiones modifican el mismo documento. */
+    @Version
+    private Long version;
 
     @AutoIncrement
     @Indexed(unique = true)

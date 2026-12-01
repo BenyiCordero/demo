@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -22,6 +23,7 @@ import java.util.List;
 public class CotizacionServiceImpl implements CotizacionService {
 
     private final CotizacionRepository cotizacionRepository;
+    private final CotizacionDetalleRepository cotizacionDetalleRepository;
     private final ClienteRepository clienteRepository;
     private final ProductoRepository productoRepository;
     private final PersonaRepository personaRepository;
@@ -64,22 +66,8 @@ public class CotizacionServiceImpl implements CotizacionService {
                 .fechaExpiracion(LocalDateTime.now().plusDays(request.diasVigencia()))
                 .build();
 
-        for (CotizacionRequest.Detalle d : request.detalles()) {
-            Producto producto = productoRepository.findById(d.idProducto())
-                    .orElseThrow(() -> new NotFoundException("Producto no encontrado: " + d.idProducto()));
-
-            Double subtotal = subtotalDe(d.precioUnitario(), d.cantidad());
-            CotizacionDetalle detalle = CotizacionDetalle.builder()
-                    .cotizacion(cotizacion)
-                    .producto(producto)
-                    .cantidad(d.cantidad())
-                    .precioUnitario(d.precioUnitario())
-                    .subtotal(subtotal)
-                    .build();
-            cotizacion.getDetalles().add(detalle);
-        }
-
         cotizacion = cotizacionRepository.save(cotizacion);
+        guardarDetalles(cotizacion, request);
         return toResponse(cotizacion);
     }
 
@@ -125,23 +113,9 @@ public class CotizacionServiceImpl implements CotizacionService {
         cotizacion.setNota(request.nota());
         cotizacion.setFechaExpiracion(LocalDateTime.now().plusDays(request.diasVigencia()));
 
-        cotizacion.getDetalles().clear();
-        for (CotizacionRequest.Detalle d : request.detalles()) {
-            Producto producto = productoRepository.findById(d.idProducto())
-                    .orElseThrow(() -> new NotFoundException("Producto no encontrado: " + d.idProducto()));
-
-            Double subtotal = subtotalDe(d.precioUnitario(), d.cantidad());
-            CotizacionDetalle detalle = CotizacionDetalle.builder()
-                    .cotizacion(cotizacion)
-                    .producto(producto)
-                    .cantidad(d.cantidad())
-                    .precioUnitario(d.precioUnitario())
-                    .subtotal(subtotal)
-                    .build();
-            cotizacion.getDetalles().add(detalle);
-        }
-
         cotizacion = cotizacionRepository.save(cotizacion);
+        cotizacionDetalleRepository.deleteByCotizacionIdCotizacion(cotizacion.getIdCotizacion());
+        guardarDetalles(cotizacion, request);
         return toResponse(cotizacion);
     }
 
@@ -187,6 +161,23 @@ public class CotizacionServiceImpl implements CotizacionService {
         cotizacion.setEstado(EstadoCotizacion.CONVERTIDA);
         cotizacion = cotizacionRepository.save(cotizacion);
         return toResponse(cotizacion);
+    }
+
+    /** Sin cascada en Mongo: los detalles se guardan explícitamente tras el padre. */
+    private void guardarDetalles(Cotizacion cotizacion, CotizacionRequest request) {
+        List<CotizacionDetalle> detalles = new ArrayList<>();
+        for (CotizacionRequest.Detalle d : request.detalles()) {
+            Producto producto = productoRepository.findById(d.idProducto())
+                    .orElseThrow(() -> new NotFoundException("Producto no encontrado: " + d.idProducto()));
+            detalles.add(CotizacionDetalle.builder()
+                    .cotizacion(cotizacion)
+                    .producto(producto)
+                    .cantidad(d.cantidad())
+                    .precioUnitario(d.precioUnitario())
+                    .subtotal(subtotalDe(d.precioUnitario(), d.cantidad()))
+                    .build());
+        }
+        cotizacion.setDetalles(cotizacionDetalleRepository.saveAll(detalles));
     }
 
     private static Double subtotalDe(Double precioUnitario, java.math.BigDecimal cantidad) {
