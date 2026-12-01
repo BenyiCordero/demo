@@ -492,13 +492,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .searchable-dropdown, .pos-product-results, .kebab-menu-float { border-color: var(--border); border-radius: 10px; box-shadow: var(--shadow-md); }
 .searchable-option:hover, .pos-product-result-item:hover, .kebab-menu-item:hover { background: var(--primary-light); }
 
-.pos-layout { display: flex; gap: 18px; min-height: calc(100vh - var(--topbar-h) - 48px); overflow: auto; }
-.pos-left { gap: 12px; }
-.pos-right { width: 300px; gap: 12px; }
+/* El punto de venta ocupa todo el alto de la pantalla: el carrito se estira y los totales quedan fijos abajo. */
+.pos-layout { display: flex; gap: 18px; height: calc(100vh - var(--topbar-h) - 3rem); min-height: 0; overflow: hidden; }
+.pos-left { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+.pos-right { width: 320px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; min-height: 0; overflow-y: auto; }
 .pos-panel { padding: 13px; }
 .pos-panel-saldo { background: linear-gradient(135deg, var(--secondary-light), #fff); border-color: #cceee8; }
 .pos-product-results { background: var(--surface); }
-.pos-panel-cart { overflow: auto; }
+.pos-panel-cart { overflow: auto; flex: 1; min-height: 0; }
 :root[data-theme="dark"] .pos-panel-saldo { background: var(--surface-soft); border-color: var(--border); }
 :root[data-theme="dark"] .detail-main-media,
 :root[data-theme="dark"] .detail-thumb,
@@ -510,7 +511,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .prompt-dialog { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lg); }
 .ine-cam-wrap { border-radius: var(--radius); }
 
-@media (max-width: 992px) { .pos-layout { height: auto; } .pos-right { width: 100%; } }
+@media (max-width: 992px) { .pos-layout { flex-direction: column; height: auto; overflow: visible; } .pos-left { min-height: 70vh; } .pos-right { width: 100%; overflow: visible; } }
 @media (max-width: 768px) {
   .productos-tree-header { padding: 0 14px; }
   .producto-tree-root { padding: 8px; }
@@ -564,15 +565,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .permiso-grupo-header { display: flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 600; text-transform: uppercase; color: var(--primary); margin-bottom: .25rem; }
 .permiso-grupo-items { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-/* encabezado de columnas del árbol de productos */
-.productos-tree-header .th-img { width: 40px; flex-shrink: 0; }
-.productos-tree-header .th-sku { width: 130px; flex-shrink: 0; }
-.productos-tree-header .th-nombre { flex: 1; min-width: 0; }
-.productos-tree-header .th-unidad { width: 80px; flex-shrink: 0; text-align: center; }
-.productos-tree-header .th-stock { width: 80px; flex-shrink: 0; text-align: right; }
-.productos-tree-header .th-precio { width: 90px; flex-shrink: 0; text-align: right; }
-.productos-tree-header .th-estado { width: 80px; flex-shrink: 0; text-align: center; }
-.productos-tree-header .th-acciones { width: 100px; flex-shrink: 0; }
 
 /* galería multimedia de productos */
 .producto-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
@@ -640,5 +632,23 @@ body.pos-fullscreen #sidebar,
 body.pos-fullscreen #topbar,
 body.pos-fullscreen #sidebarOverlay { display: none !important; }
 body.pos-fullscreen #main-content { margin: 0 !important; padding: .75rem !important; min-height: 100vh; }
-body.pos-fullscreen .pos-layout { height: calc(100vh - 1.5rem); min-height: 0; }
+body.pos-fullscreen .pos-layout { height: calc(100vh - 1.5rem); }
 body.pos-fullscreen .pos-selector { min-height: calc(100vh - 1.5rem); }
+
+/* ===== Propiedades estructurales recuperadas (se perdieron al reescribir estas reglas) ===== */
+/* desplegable de resultados de búsqueda del punto de venta */
+.pos-product-results { position: absolute; z-index: 1050; max-height: 250px; overflow-y: auto; width: calc(100% - 50px); border: 1.5px solid var(--border); }
+.pos-product-result-item { padding: 8px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background .12s ease; border-bottom: 1px solid var(--border-light); }
+.pos-product-result-item:last-child { border-bottom: none; }
+/* tarjetas de estadísticas */
+.stat-card { display: flex; align-items: center; gap: 12px; height: 100%; }
+.stat-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stat-label, .stat-number { white-space: nowrap; }
+/* varios */
+.btn-action { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.ine-cam-wrap { position: relative; overflow: hidden; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
+.toast-custom { position: relative; }
+.toast-close { flex-shrink: 0; }
+.kebab-menu-item { overflow: hidden; }
+.sidebar-item { cursor: pointer; }
+.sidebar-item-arrow { flex-shrink: 0; }
