@@ -1,54 +1,58 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "recepcion")
+@Document("recepcion")
 public class Recepcion {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idRecepcion;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Indexed(unique = true)
     private String folio;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_proveedor")
+    @DBRef(lazy = true)
     private Proveedor proveedor;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_sucursal", nullable = false)
+    @DBRef(lazy = true)
     private Sucursal sucursal;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_usuario", nullable = false)
+    @DBRef(lazy = true)
     private Persona usuario;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+
     private java.math.BigDecimal totalMetros;
 
-    @Column(length = 500)
+
     private String nota;
 
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @CreatedDate
+
     private LocalDateTime fechaRecepcion;
 
     @Builder.Default
-    @OneToMany(mappedBy = "recepcion", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ 'recepcion.$id' : ?#{#self._id} }")
     private List<RecepcionDetalle> detalles = new ArrayList<>();
 }

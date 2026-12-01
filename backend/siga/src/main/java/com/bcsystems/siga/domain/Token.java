@@ -1,47 +1,50 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import com.bcsystems.siga.domain.en.TokenType;
-import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "token")
+@Document("token")
 public class Token {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idToken;
 
-    @Column(unique = true, length = 64)
+    @Indexed(unique = true, sparse = true)
     private String tokenHash;
 
     @Transient
     private String token;
 
-    @Column(unique = true, length = 64)
+    @Indexed(unique = true, sparse = true)
     private String refreshTokenHash;
 
     @Transient
     private String refreshToken;
 
-    @Column(length = 36)
+
     private String sessionFamily;
 
     private Boolean isRevoked;
     private Boolean isExpired;
 
-    @Enumerated(EnumType.STRING)
     @Builder.Default
     private TokenType type = TokenType.BEARER;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_persona")
+    @DBRef(lazy = true)
     private Persona persona;
 }

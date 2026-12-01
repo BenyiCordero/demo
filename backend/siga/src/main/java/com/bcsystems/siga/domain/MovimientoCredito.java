@@ -1,54 +1,53 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import com.bcsystems.siga.domain.en.TipoMovimientoCredito;
-import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "movimiento_credito")
+@Document("movimiento_credito")
 public class MovimientoCredito {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idMovimiento;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_credito", nullable = false)
+    @DBRef(lazy = true)
     private Credito credito;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 15)
     private TipoMovimientoCredito tipo;
 
-    @Column(nullable = false)
+
     private Double monto;
 
-    @Column(nullable = false)
+
     private Double saldoAnterior;
 
-    @Column(nullable = false)
+
     private Double saldoNuevo;
 
-    @Column(length = 500)
+
     private String descripcion;
 
-    @Column(nullable = false)
+
     private LocalDateTime fecha;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_usuario", nullable = false)
+    @DBRef(lazy = true)
     private Persona usuario;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_tipo_pago")
+    @DBRef(lazy = true)
     private TipoPago tipoPago;
 }

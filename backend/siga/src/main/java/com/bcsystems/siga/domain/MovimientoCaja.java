@@ -1,44 +1,44 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import com.bcsystems.siga.domain.en.TipoMovimientoCaja;
-import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "movimiento_caja")
+@Document("movimiento_caja")
 public class MovimientoCaja {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idMovimientoCaja;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_caja", nullable = false)
+    @DBRef(lazy = true)
     private Caja caja;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10)
     private TipoMovimientoCaja tipo;
 
-    @Column(nullable = false)
+
     private Double monto;
 
-    @Column(nullable = false, length = 300)
+
     private String motivo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_usuario", nullable = false)
+    @DBRef(lazy = true)
     private Persona usuario;
 
-    @Column(updatable = false)
+
     private LocalDateTime fecha;
 }

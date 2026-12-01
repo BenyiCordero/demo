@@ -1,46 +1,48 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.annotations.UpdateTimestamp;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "inventario_sucursal", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"id_producto", "id_sucursal"})
-})
+@Document("inventario_sucursal")
+@CompoundIndex(name = "uk_inventario_producto_sucursal", def = "{'producto': 1, 'sucursal': 1}", unique = true)
 public class InventarioSucursal {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private String id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_producto", nullable = false)
+    @AutoIncrement
+    @Indexed(unique = true)
+    private Integer idInventarioSucursal;
+
+    @DBRef(lazy = true)
     private Producto producto;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_sucursal", nullable = false)
+    @DBRef(lazy = true)
     private Sucursal sucursal;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+
     private java.math.BigDecimal stock;
 
-    @Column(precision = 19, scale = 2)
+
     private java.math.BigDecimal stockMinimo;
 
-    @Column(precision = 19, scale = 2)
+
     private java.math.BigDecimal stockMaximo;
 
-    @UpdateTimestamp
-    @Column(nullable = false)
+    @LastModifiedDate
+
     private LocalDateTime fechaActualizacion;
 }

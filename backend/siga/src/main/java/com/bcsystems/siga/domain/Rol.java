@@ -1,42 +1,43 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "rol")
+@Document("rol")
 public class Rol {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idRol;
 
-    @Column(nullable = false, unique = true, length = 80)
+    @Indexed(unique = true)
     private String nombre;
 
-    @Column(length = 255)
+
     private String descripcion;
 
-    @Column(nullable = false)
+
     private Boolean esSistema;
 
-    @Column(nullable = false)
+
     private Boolean activo;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "rol_permiso",
-            joinColumns = @JoinColumn(name = "id_rol"),
-            inverseJoinColumns = @JoinColumn(name = "id_permiso"))
+    @DBRef
     @Builder.Default
     private List<Permiso> permisos = new ArrayList<>();
 }

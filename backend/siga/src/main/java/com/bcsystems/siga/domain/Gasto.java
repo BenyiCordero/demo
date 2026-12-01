@@ -1,49 +1,48 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import com.bcsystems.siga.domain.en.EstadoGasto;
-import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "gasto")
+@Document("gasto")
 public class Gasto {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idGasto;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_caja", nullable = false)
+    @DBRef(lazy = true)
     private Caja caja;
 
-    @Column(nullable = false, length = 300)
+
     private String descripcion;
 
-    @Column(nullable = false)
+
     private Double monto;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_usuario", nullable = false)
+    @DBRef(lazy = true)
     private Persona usuario;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_autorizador")
+    @DBRef(lazy = true)
     private Persona autorizador;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 15)
     private EstadoGasto estado;
 
-    @Column(updatable = false)
+
     private LocalDateTime fechaCreacion;
 
     private LocalDateTime fechaAutorizacion;

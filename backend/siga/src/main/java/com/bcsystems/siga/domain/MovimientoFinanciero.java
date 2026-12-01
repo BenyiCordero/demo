@@ -1,56 +1,60 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.CompoundIndexes;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Audited
-@Entity
 @Getter @Setter @Builder @AllArgsConstructor @NoArgsConstructor
-@Table(name = "movimiento_financiero", indexes = {
-        @Index(name = "idx_fin_fecha", columnList = "fecha"),
-        @Index(name = "idx_fin_origen", columnList = "origen,id_origen")
+@Document("movimiento_financiero")
+@CompoundIndexes({
+    @CompoundIndex(name = "idx_fin_fecha", def = "{'fecha': 1}"),
+    @CompoundIndex(name = "idx_fin_origen", def = "{'origen': 1, 'idOrigen': 1}")
 })
 public class MovimientoFinanciero {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idMovimiento;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_cuenta", nullable = false)
+    @DBRef(lazy = true)
     private CuentaFinanciera cuenta;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_tipo_pago")
+    @DBRef(lazy = true)
     private TipoPago tipoPago;
 
-    @Column(nullable = false, length = 15)
+
     private String tipo;
 
-    @Column(nullable = false, length = 50)
+
     private String categoria;
 
-    @Column(nullable = false)
+
     private Double monto;
 
-    @Column(nullable = false, length = 40)
+
     private String origen;
 
-    @Column(name = "id_origen")
+
     private Integer idOrigen;
 
-    @Column(nullable = false, length = 300)
+
     private String descripcion;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_usuario")
+    @DBRef(lazy = true)
     private Persona usuario;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_sucursal")
+    @DBRef(lazy = true)
     private Sucursal sucursal;
 
-    @Column(nullable = false)
+
     private LocalDateTime fecha;
 }

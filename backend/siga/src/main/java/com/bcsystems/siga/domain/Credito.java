@@ -1,59 +1,59 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import com.bcsystems.siga.domain.en.EstadoCredito;
-import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "credito")
+@Document("credito")
 public class Credito {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idCredito;
 
-    @Column(unique = true, length = 20)
+    @Indexed(unique = true, sparse = true)
     private String folio;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_venta", nullable = false, unique = true)
+    @Indexed(unique = true)
+    @DBRef(lazy = true)
     private Venta venta;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_cliente", nullable = false)
+    @DBRef(lazy = true)
     private Cliente cliente;
 
-    @Column(nullable = false)
+
     private Double montoOriginal;
 
-    @Column(nullable = false)
+
     private Double saldoPendiente;
 
-    @Column(nullable = false)
+
     private Integer plazoMeses;
 
     private Double porcentajeInteres;
 
-    @Column(nullable = false)
+
     private LocalDateTime fechaVencimiento;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 15)
     private EstadoCredito estado;
 
-    @Column(updatable = false)
+
     private LocalDateTime fechaCreacion;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_usuario", nullable = false)
+    @DBRef(lazy = true)
     private Persona usuario;
 }

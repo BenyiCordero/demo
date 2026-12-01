@@ -1,61 +1,67 @@
 package com.bcsystems.siga.domain;
 
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 import com.bcsystems.siga.domain.en.TipoPromocion;
-import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "promocion")
+@Document("promocion")
 public class Promocion {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idPromocion;
 
-    @Column(nullable = false, length = 200)
+
     private String nombre;
 
-    @Column(columnDefinition = "TEXT")
+
     private String descripcion;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
     private TipoPromocion tipo;
 
-    @Column(nullable = false)
+
     private Double descuentoPorcentaje;
 
     private Double precioSugerido;
 
-    @Column(name = "precio_final")
+
     private Double precioFinal;
 
-    @Column(name = "id_producto")
+
     private Integer idProducto;
 
-    @Column(nullable = false)
+
     private Boolean activo;
 
-    @Column(nullable = false)
+
     private LocalDateTime fechaInicio;
 
     private LocalDateTime fechaFin;
 
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @CreatedDate
+
     private LocalDateTime fechaCreacion;
 
-    @OneToMany(mappedBy = "promocion", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ 'promocion.$id' : ?#{#self._id} }")
     @Builder.Default
     private List<PromocionDetalle> detalles = new ArrayList<>();
 }

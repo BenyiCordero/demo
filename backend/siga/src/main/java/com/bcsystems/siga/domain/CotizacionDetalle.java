@@ -1,37 +1,39 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
-@Audited
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Entity
-@Table(name = "cotizacion_detalle")
+@Document("cotizacion_detalle")
 public class CotizacionDetalle {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idDetalle;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_cotizacion", nullable = false)
+    @DBRef(lazy = true)
     private Cotizacion cotizacion;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_producto", nullable = false)
+    @DBRef(lazy = true)
     private Producto producto;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+
     private java.math.BigDecimal cantidad;
 
-    @Column(nullable = false)
+
     private Double precioUnitario;
 
-    @Column(nullable = false)
+
     private Double subtotal;
 }

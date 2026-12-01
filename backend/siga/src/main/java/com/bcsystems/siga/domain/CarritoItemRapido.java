@@ -1,39 +1,44 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "carrito_item_rapido")
+@Document("carrito_item_rapido")
 public class CarritoItemRapido {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idItemRapido;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_caja", nullable = false)
+    @DBRef(lazy = true)
     private Caja caja;
 
-    @Column(nullable = false, length = 500)
+
     private String descripcion;
 
-    @Column(nullable = false)
+
     private Double precioVenta;
 
-    @Column
+
     private Double precioCompra;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+
     private java.math.BigDecimal cantidad;
 
-    @Column(nullable = false)
+
     private LocalDateTime fechaAgregado;
 }

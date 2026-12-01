@@ -1,32 +1,35 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "configuracion")
+@Document("configuracion")
 public class Configuracion {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idConfiguracion;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Indexed(unique = true)
     private String clave;
 
-    @Column(nullable = false, length = 500)
+
     private String valor;
 
-    @Column(length = 200)
+
     private String descripcion;
 
     private LocalDateTime actualizadaEn;

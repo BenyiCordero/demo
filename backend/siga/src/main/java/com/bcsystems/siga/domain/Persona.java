@@ -1,52 +1,58 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "persona")
+@Document("persona")
 public class Persona {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idPersona;
 
-    @Column(nullable = false, length = 100)
+
     private String nombre;
 
-    @Column(nullable = false, length = 100)
+
     private String apellido;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_rol")
+    @DBRef
     private Rol rol;
 
-    @Column(nullable = false)
+
     private Boolean activa;
 
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @CreatedDate
+
     private LocalDateTime fechaRegistro;
 
-    @Column(nullable = false, unique = true, length = 100)
+    @Indexed(unique = true)
     private String usuario;
 
-    @Column(length = 100)
+
     private String password;
 
-    @OneToMany(mappedBy = "persona", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ 'persona.$id' : ?#{#self._id} }")
     @Builder.Default
     private List<PermisoAdicional> permisosAdicionales = new ArrayList<>();
 }

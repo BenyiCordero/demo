@@ -712,7 +712,7 @@ public class ProductoServiceImpl implements ProductoService {
     private ProductoResponse toResponse(Producto p) {
         List<InventarioSucursalProjection> inventarios = p.getInventarioSucursales().stream()
                 .map(i -> new InventarioSucursalProjection(
-                        i.getId(), i.getProducto().getIdProducto(),
+                        i.getIdInventarioSucursal(), i.getProducto().getIdProducto(),
                         i.getSucursal().getIdSucursal(), i.getSucursal().getNombre(),
                         i.getStock(), i.getStockMinimo(), i.getStockMaximo()))
                 .collect(Collectors.toList());

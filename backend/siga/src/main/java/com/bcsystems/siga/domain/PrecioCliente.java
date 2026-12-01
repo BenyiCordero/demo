@@ -1,38 +1,40 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "precio_cliente", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"id_cliente", "id_producto"})
-})
+@Document("precio_cliente")
+@CompoundIndex(name = "uk_precio_cliente_producto", def = "{'cliente': 1, 'producto': 1}", unique = true)
 public class PrecioCliente {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idPrecioCliente;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_cliente", nullable = false)
+    @DBRef(lazy = true)
     private Cliente cliente;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_producto", nullable = false)
+    @DBRef(lazy = true)
     private Producto producto;
 
-    @Column(nullable = false)
+
     private Double precio;
 
-    @Column(nullable = false)
+
     private LocalDateTime actualizadoEn;
 }

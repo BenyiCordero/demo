@@ -1,46 +1,49 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Audited
 @Getter @Setter @Builder
 @AllArgsConstructor @NoArgsConstructor
-@Table(name = "producto_multimedia", indexes = {
-        @Index(name = "idx_producto_multimedia_producto_orden", columnList = "id_producto, orden")
-})
+@Document("producto_multimedia")
+@CompoundIndex(name = "idx_producto_multimedia_producto_orden", def = "{'producto': 1, 'orden': 1}")
 public class ProductoMultimedia {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idMultimedia;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_producto", nullable = false)
+    @DBRef(lazy = true)
     private Producto producto;
 
-    @Column(nullable = false, length = 20)
+
     private String tipo;
 
-    @Column(nullable = false, length = 500)
+
     private String url;
 
-    @Column(length = 255)
+
     private String nombreArchivo;
 
     @Builder.Default
-    @Column(nullable = false)
+
     private Boolean esPrincipal = false;
 
     @Builder.Default
-    @Column(nullable = false)
+
     private Integer orden = 0;
 
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @CreatedDate
+
     private LocalDateTime fechaSubida;
 }

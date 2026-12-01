@@ -1,32 +1,35 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "sucursal")
+@Document("sucursal")
 public class Sucursal {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idSucursal;
 
-    @Column(nullable = false, length = 150)
+
     private String nombre;
 
-    @Column(length = 300)
+
     private String direccion;
 
-    @Column(length = 20)
+
     private String telefono;
 
-    @Column(nullable = false)
+
     private Boolean activa;
 }

@@ -1,35 +1,38 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "permiso")
+@Document("permiso")
 public class Permiso {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idPermiso;
 
-    @Column(nullable = false, unique = true, length = 80)
+    @Indexed(unique = true)
     private String clave;
 
-    @Column(nullable = false, length = 100)
+
     private String nombre;
 
-    @Column(length = 255)
+
     private String descripcion;
 
-    @Column(nullable = false, length = 80)
+
     private String modulo;
 
-    @Column(nullable = false)
+
     private Boolean activo;
 }

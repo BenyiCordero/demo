@@ -1,60 +1,62 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
-import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Audited
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "corte_caja")
+@Document("corte_caja")
 public class CorteCaja {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idCorte;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_caja", nullable = false)
+    @DBRef(lazy = true)
     private Caja caja;
 
-    @Column(nullable = false)
+
     private Double saldoInicial;
 
-    @Column(nullable = false)
+
     private Double totalVentas;
 
-    @Column(nullable = false)
+
     private Double totalVentasContado;
 
-    @Column(nullable = false)
+
     private Double totalVentasCredito;
 
-    @Column(nullable = false)
+
     private Double totalIngresos;
 
-    @Column(nullable = false)
+
     private Double totalEgresos;
 
-    @Column
+
     private Double totalAbonos;
 
-    @Column(nullable = false)
+
     private Double saldoFinalContado;
 
-    @Column(nullable = false)
+
     private LocalDateTime fechaApertura;
 
-    @Column(nullable = false)
+
     private LocalDateTime fechaCierre;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_usuario", nullable = false)
+    @DBRef(lazy = true)
     private Persona usuario;
 }

@@ -1,37 +1,43 @@
 package com.bcsystems.siga.domain;
 
-import jakarta.persistence.*;
+import com.bcsystems.siga.mongo.AutoIncrement;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Entity
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "reserva_producto",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"id_caja", "id_producto"}))
+@Document("reserva_producto")
+@CompoundIndex(name = "uk_reserva_caja_producto", def = "{'caja': 1, 'idProducto': 1}", unique = true)
 public class ReservaProducto {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private String id;
+
+    @AutoIncrement
+    @Indexed(unique = true)
     private Integer idReserva;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_caja", nullable = false)
+    @DBRef(lazy = true)
     private Caja caja;
 
-    @Column(name = "id_producto", nullable = false)
+
     private Integer idProducto;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+
     private java.math.BigDecimal cantidad;
 
-    @Column(nullable = false)
+
     private LocalDateTime fechaReserva;
 
-    @Column(nullable = false)
+
     private LocalDateTime expiraEn;
 }
