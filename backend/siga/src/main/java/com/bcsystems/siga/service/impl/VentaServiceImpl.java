@@ -43,6 +43,7 @@ public class VentaServiceImpl implements VentaService {
     private final MovimientoStockRepository movimientoStockRepository;
     private final ClienteIneRepository clienteIneRepository;
     private final FinanzasService finanzasService;
+    private final FacturaRepository facturaRepository;
 
     @Override
     @Transactional
@@ -307,6 +308,7 @@ public class VentaServiceImpl implements VentaService {
                 && venta.getEstado() != EstadoVenta.ENVIANDO_PEDIDO) {
             throw new InvalidEntryException("Solo se pueden solicitar cancelaciones de ventas completadas o en envío de pedido");
         }
+        exigirSinFacturaVigente(venta);
         Persona solicitante = obtenerPersonaActual();
         if (motivo == null || motivo.isBlank()) {
             throw new InvalidEntryException("Debe indicar un motivo de cancelacion");
@@ -331,6 +333,7 @@ public class VentaServiceImpl implements VentaService {
         if (venta.getEstado() != EstadoVenta.SOLICITADA_CANCELACION) {
             throw new InvalidEntryException("La venta no tiene una solicitud de cancelacion pendiente");
         }
+        exigirSinFacturaVigente(venta);
         Persona admin = obtenerPersonaActual();
         String codigo = String.format("%04d", ThreadLocalRandom.current().nextInt(10000));
         venta.setCodigoAutorizacion(codigo);
@@ -789,6 +792,15 @@ public class VentaServiceImpl implements VentaService {
 
     private void validarCantidadProducto(Producto producto, java.math.BigDecimal cantidad) {
         // Las cantidades de todos los productos admiten valores decimales.
+    }
+
+    /** Una venta con factura vigente no se cancela: primero hay que cancelar la factura. */
+    private void exigirSinFacturaVigente(Venta venta) {
+        facturaRepository.findFirstByVentaIdVentaAndEstado(venta.getIdVenta(), com.bcsystems.siga.domain.en.EstadoFactura.EMITIDA)
+                .ifPresent(f -> {
+                    throw new InvalidEntryException("La venta #" + venta.getIdVenta() + " tiene la factura "
+                            + f.getFolioTexto() + " vigente. Cancela primero la factura");
+                });
     }
 
     private Persona obtenerPersonaActual() {

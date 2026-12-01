@@ -4,6 +4,7 @@ public enum AccionAuditoria {
     CREACION,
     ACTUALIZACION,
     ELIMINACION,
+    CANCELACION,
     ENTRADA_STOCK,
     SALIDA_STOCK,
     AJUSTE_STOCK,

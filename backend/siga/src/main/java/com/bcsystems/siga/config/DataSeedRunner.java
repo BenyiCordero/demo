@@ -139,6 +139,9 @@ public class DataSeedRunner implements CommandLineRunner {
                 cambio = true;
             } else {
                 for (Permiso p : nuevosPermisos) {
+                    // Menor privilegio: a los roles no administrativos solo se les agregan permisos de consulta;
+                    // emitir, crear o cancelar se asigna a mano desde Roles.
+                    if (!p.getClave().endsWith("_VER")) continue;
                     if (!permisosRol.contains(p)) {
                         permisosRol.add(p);
                         cambio = true;
@@ -330,6 +333,11 @@ public class DataSeedRunner implements CommandLineRunner {
                 new String[]{"PROMOCIONES_CREAR", "Crear Promociones"},
                 new String[]{"PROMOCIONES_EDITAR", "Editar Promociones"},
                 new String[]{"PROMOCIONES_ELIMINAR", "Eliminar Promociones"}
+        ));
+        map.put("FACTURAS", List.of(
+                new String[]{"FACTURAS_VER", "Ver Facturas"},
+                new String[]{"FACTURAS_CREAR", "Emitir Facturas"},
+                new String[]{"FACTURAS_CANCELAR", "Cancelar Facturas"}
         ));
         map.put("CONFIGURACION", List.of(
                 new String[]{"CONFIGURACION_VER", "Ver Configuracion"},

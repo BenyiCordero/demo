@@ -32,7 +32,14 @@ public class ConfiguracionServiceImpl implements ConfiguracionService {
             Map.entry("diasListaNegra", "90"),
             Map.entry("titularPagare", "PRISCILA ARONG KIM LOPEZ"),
             Map.entry("descripcionEmpresa", "PRISCILA ARONG KIM LOPEZ / SIGA"),
-            Map.entry("direccionEmpresa", "")
+            Map.entry("direccionEmpresa", ""),
+            Map.entry("facturaRazonSocial", ""),
+            Map.entry("facturaRfc", ""),
+            Map.entry("facturaRegimen", ""),
+            Map.entry("facturaCp", ""),
+            Map.entry("facturaSerie", "A"),
+            Map.entry("ivaTasa", "16"),
+            Map.entry("preciosIncluyenIva", "true")
     );
 
     private static final Map<String, String> DESCRIPCIONES = Map.ofEntries(
@@ -41,7 +48,14 @@ public class ConfiguracionServiceImpl implements ConfiguracionService {
             Map.entry("diasListaNegra", "Dias sin abonar para pasar automaticamente a lista negra"),
             Map.entry("titularPagare", "Nombre del titular que se imprime en el pagare"),
             Map.entry("descripcionEmpresa", "Nombre/datos de la empresa en tickets y documentos"),
-            Map.entry("direccionEmpresa", "Direccion de la empresa en tickets y documentos")
+            Map.entry("direccionEmpresa", "Direccion de la empresa en tickets y documentos"),
+            Map.entry("facturaRazonSocial", "Razon social del emisor que se imprime en las facturas"),
+            Map.entry("facturaRfc", "RFC del emisor de las facturas"),
+            Map.entry("facturaRegimen", "Clave del regimen fiscal del emisor (por ejemplo 601 o 626)"),
+            Map.entry("facturaCp", "Codigo postal del lugar de expedicion de las facturas"),
+            Map.entry("facturaSerie", "Serie de las facturas (1 a 5 letras o numeros)"),
+            Map.entry("ivaTasa", "Tasa de IVA en porcentaje (16 por defecto)"),
+            Map.entry("preciosIncluyenIva", "true si los precios de venta ya incluyen IVA; false si el IVA se suma")
     );
 
     @PostConstruct

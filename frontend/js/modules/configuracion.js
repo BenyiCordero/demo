@@ -4,12 +4,38 @@ const CAMPOS = {
   diasListaNegra: 'cfg-diasListaNegra',
   titularPagare: 'cfg-titularPagare',
   descripcionEmpresa: 'cfg-descripcionEmpresa',
-  direccionEmpresa: 'cfg-direccionEmpresa'
+  direccionEmpresa: 'cfg-direccionEmpresa',
+  facturaRazonSocial: 'cfg-facturaRazonSocial',
+  facturaRfc: 'cfg-facturaRfc',
+  facturaRegimen: 'cfg-facturaRegimen',
+  facturaCp: 'cfg-facturaCp',
+  facturaSerie: 'cfg-facturaSerie',
+  ivaTasa: 'cfg-ivaTasa',
+  preciosIncluyenIva: 'cfg-preciosIncluyenIva'
 };
+
+// Datos fiscales: pueden quedar vacios hasta que se configure la facturacion.
+const OPCIONALES = new Set(['facturaRazonSocial', 'facturaRfc', 'facturaRegimen', 'facturaCp']);
+
+const REGIMENES = [
+  ['601', 'General de Ley Personas Morales'], ['603', 'Personas Morales con Fines no Lucrativos'],
+  ['605', 'Sueldos y Salarios'], ['606', 'Arrendamiento'], ['607', 'Enajenaci\u00f3n o Adquisici\u00f3n de Bienes'],
+  ['608', 'Dem\u00e1s Ingresos'], ['612', 'Personas F\u00edsicas con Act. Empresariales'],
+  ['616', 'Sin Obligaciones Fiscales'], ['621', 'Incorporaci\u00f3n Fiscal'],
+  ['625', 'Plataformas Tecnol\u00f3gicas'], ['626', 'Simplificado de Confianza']
+];
+
+function valorCampo(clave, el) {
+  if (el.type === 'checkbox') return el.checked ? 'true' : 'false';
+  return el.value;
+}
 
 let configs = [];
 
 export function init() {
+  const reg = document.getElementById('cfg-facturaRegimen');
+  if (reg) reg.innerHTML = '<option value="">Selecciona...</option>' +
+    REGIMENES.map(r => `<option value="${r[0]}">${r[0]} - ${r[1]}</option>`).join('');
   bindEvents();
   cargar();
 }
@@ -32,7 +58,7 @@ async function cargar() {
       const id = CAMPOS[c.clave];
       if (!id) return;
       const el = document.getElementById(id);
-      if (el) el.value = c.valor;
+      if (el) { if (el.type === 'checkbox') el.checked = String(c.valor).toLowerCase() === 'true'; else el.value = c.valor; }
       const desc = document.getElementById('desc-' + c.clave);
       if (desc) desc.textContent = c.descripcion || '';
     });
@@ -46,10 +72,11 @@ async function guardarTodo() {
   for (const c of configs) {
     const id = CAMPOS[c.clave];
     if (!id) continue;
-    const valor = document.getElementById(id)?.value ?? c.valor;
-    if (valor === '') { Utils.showToast('El campo ' + c.clave + ' no puede estar vac&iacute;o', 'warning'); ok = false; break; }
+    const el = document.getElementById(id);
+    const valor = el ? valorCampo(c.clave, el) : c.valor;
+    if (valor === '' && !OPCIONALES.has(c.clave)) { Utils.showToast('El campo ' + c.clave + ' no puede estar vac&iacute;o', 'warning'); ok = false; break; }
     try {
-      await API.put('/configuraciones/' + encodeURIComponent(c.clave), { clave: c.clave, valor: String(valor).trim() });
+      await API.put('/configuraciones/' + encodeURIComponent(c.clave), { clave: c.clave, valor: ['facturaRfc', 'facturaSerie'].includes(c.clave) ? String(valor).trim().toUpperCase() : String(valor).trim() });
     } catch (err) {
       Utils.showToast(err.message, 'error');
       ok = false;

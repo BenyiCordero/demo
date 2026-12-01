@@ -49,5 +49,44 @@
         <input type="text" class="form-control" id="cfg-direccionEmpresa">
       </div>
     </div>
+    <div class="col-12">
+      <div class="panel-card p-3">
+        <h6 class="fw-semibold mb-1"><i class="fas fa-file-invoice me-2" style="color:var(--primary)"></i>Facturaci&oacute;n</h6>
+        <small class="text-muted d-block mb-3">Datos del emisor que se imprimen en las facturas internas y c&aacute;lculo del IVA</small>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Raz&oacute;n social del emisor</label>
+            <input type="text" class="form-control" id="cfg-facturaRazonSocial" maxlength="200">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">RFC</label>
+            <input type="text" class="form-control text-uppercase" id="cfg-facturaRfc" maxlength="13">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">C.P. de expedici&oacute;n</label>
+            <input type="text" class="form-control" id="cfg-facturaCp" maxlength="5" inputmode="numeric">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">R&eacute;gimen fiscal</label>
+            <select class="form-select" id="cfg-facturaRegimen"></select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">Serie</label>
+            <input type="text" class="form-control text-uppercase" id="cfg-facturaSerie" maxlength="5">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">IVA (%)</label>
+            <input type="number" class="form-control" id="cfg-ivaTasa" step="0.01" min="0" max="100">
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" id="cfg-preciosIncluyenIva">
+              <label class="form-check-label small" for="cfg-preciosIncluyenIva">Precios con IVA</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-text">Si los precios de venta ya incluyen IVA, la factura desglosa el IVA sin cambiar el total de la venta.</div>
+      </div>
+    </div>
   </div>
 </div>

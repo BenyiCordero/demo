@@ -51,12 +51,20 @@ function bindEvents() {
   });
 }
 
+function irAFacturar(idVenta) {
+  try { sessionStorage.setItem('facturarVenta', String(idVenta)); } catch (e) { /* sin storage */ }
+  document.querySelector('.sidebar-item[data-module="facturacion"]')?.click();
+}
+
 function abrirAccionesVenta(anchor, id, estado) {
   const items = [
     { icon: 'fa-eye', text: 'Ver detalle', color: 'var(--primary)', onClick: () => verDetalle(id) },
     { icon: 'fa-print', text: 'Imprimir remisi\u00f3n', color: 'var(--success)', onClick: () => imprimirRemision(id) },
   ];
   if (estado === 'COMPLETADA') {
+    if (Utils.hasPermiso('FACTURAS_CREAR')) {
+      items.push({ icon: 'fa-file-invoice', text: 'Facturar', color: 'var(--primary)', onClick: () => irAFacturar(id) });
+    }
     if (Utils.hasPermiso('VENTAS_CREAR')) {
       items.push({ danger: true, icon: 'fa-ban', text: 'Solicitar cancelaci\u00f3n', onClick: () => solicitarCancelacion(id) });
     }
