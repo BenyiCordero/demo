@@ -126,7 +126,7 @@ const API = (() => {
 
   return {
     baseUrl,
-    mediaBaseUrl: baseUrl.replace(/\/api\/v1\/?$/, ''),
+    mediaBaseUrl: baseUrl.replace(/\/?api\/v1\/?$/, ''),
     getSession: () => session,
     setSession,
     cargarCsrf: loadCsrf,
