@@ -634,3 +634,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .pos-selector-icon { font-size: 2.6rem; color: var(--primary); }
 .pos-selector-info { min-height: 3.2rem; padding: .75rem 1rem; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border-light); color: var(--text-secondary); font-size: .9rem; }
 #pos-interface.d-none { display: none; }
+
+/* ===== Punto de venta en pantalla completa: oculta menú y barra superior ===== */
+body.pos-fullscreen #sidebar,
+body.pos-fullscreen #topbar,
+body.pos-fullscreen #sidebarOverlay { display: none !important; }
+body.pos-fullscreen #main-content { margin: 0 !important; padding: .75rem !important; min-height: 100vh; }
+body.pos-fullscreen .pos-layout { height: calc(100vh - 1.5rem); min-height: 0; }
+body.pos-fullscreen .pos-selector { min-height: calc(100vh - 1.5rem); }

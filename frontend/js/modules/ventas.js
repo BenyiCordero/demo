@@ -80,10 +80,34 @@ function entrarACaja(caja) {
   actualizarCajaInfo();
 }
 
+// ---- Pantalla completa del punto de venta ----
+function alternarPantallaCompleta(forzar) {
+  const activar = typeof forzar === 'boolean' ? forzar : !document.body.classList.contains('pos-fullscreen');
+  document.body.classList.toggle('pos-fullscreen', activar);
+  const texto = document.getElementById('textoPosPantallaCompleta');
+  const icono = document.getElementById('iconPosPantallaCompleta');
+  if (texto) texto.textContent = activar ? 'Salir de pantalla completa' : 'Pantalla completa';
+  if (icono) icono.className = activar ? 'fas fa-compress me-1' : 'fas fa-expand me-1';
+  // además del modo de la app, se usa la pantalla completa real del navegador cuando está disponible
+  if (activar && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else if (!activar && document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+// Si el usuario sale con Esc, se quita también el modo de la app para no dejar la pantalla sin menú.
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && document.body.classList.contains('pos-fullscreen')) {
+    alternarPantallaCompleta(false);
+  }
+});
+
 // ---- Selector de sucursal y caja ----
 const selectorCajas = { cajas: [] };
 
 async function mostrarSelectorCaja() {
+  alternarPantallaCompleta(false);
   detenerPollingCaja();
   window.__cajaAbierta = false;
   document.getElementById('pos-interface')?.classList.add('d-none');
@@ -176,6 +200,7 @@ function bindEvents() {
   document.getElementById('posSelSucursal')?.addEventListener('change', llenarCajasDeSucursal);
   document.getElementById('posSelCaja')?.addEventListener('change', actualizarInfoSelector);
   document.getElementById('btnPosSelEntrar')?.addEventListener('click', confirmarSelectorCaja);
+  document.getElementById('btnPosPantallaCompleta')?.addEventListener('click', () => alternarPantallaCompleta());
   document.getElementById('btnCobrarPOS')?.addEventListener('click', cobrarVenta);
   document.getElementById('btnConfirmarCobroPOS')?.addEventListener('click', confirmarCobro);
   document.getElementById('btnImprimirPOS')?.addEventListener('click', imprimirVentaPendiente);

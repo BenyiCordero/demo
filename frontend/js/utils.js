@@ -67,6 +67,9 @@ const Utils = {
 
   async cargarVista(ruta, modulo) {
     try {
+      // el modo pantalla completa del POS oculta el menú: se cancela al cambiar de pantalla
+      document.body.classList.remove('pos-fullscreen');
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
       document.querySelectorAll('.modal').forEach(m => {
         try {
           const inst = bootstrap.Modal.getInstance(m);
