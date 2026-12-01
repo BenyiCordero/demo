@@ -1351,7 +1351,7 @@ function imprimirTicketCorte(corte) {
 </head>
 <body>
   <div class="header">
-    <img src="assets/imgs/siga-logo.svg" class="logo" alt="DEMO">
+    <img src="assets/imgs/siga-logo.svg" class="logo" alt="POS">
     <div class="sub">Corte de Caja</div>
   </div>
   <div class="divider"></div>

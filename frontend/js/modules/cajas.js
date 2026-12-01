@@ -12,6 +12,8 @@ function bindEvents() {
   document.getElementById('filtroSucursal')?.addEventListener('change', cargarCajas);
   document.getElementById('btnConfirmarMovimiento')?.addEventListener('click', confirmarMovimiento);
   document.getElementById('btnConfirmarApertura')?.addEventListener('click', confirmarApertura);
+  // Con un solo campo, Enter enviaría el formulario y recargaría la página: se redirige a confirmarApertura.
+  document.getElementById('formApertura')?.addEventListener('submit', e => { e.preventDefault(); confirmarApertura(); });
   document.getElementById('btnRealizarCorte')?.addEventListener('click', realizarCorte);
 }
 
@@ -170,8 +172,8 @@ function abrirAperturaModal(id) {
 async function confirmarApertura() {
   const id = parseInt(document.getElementById('apCajaId').value);
   const saldoInicial = parseFloat(document.getElementById('apSaldoInicial').value);
-  if (isNaN(saldoInicial) || saldoInicial < 0) {
-    Utils.showToast('Ingresa un saldo inicial v&aacute;lido', 'warning');
+  if (isNaN(saldoInicial) || saldoInicial <= 0) {
+    Utils.showToast('El saldo inicial debe ser mayor que cero', 'warning');
     return;
   }
   try {

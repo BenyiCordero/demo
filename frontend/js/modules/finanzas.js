@@ -127,6 +127,7 @@ function categorias(items) { const labels = ['VENTA', 'ABONO', 'COMPRA', 'GASTO'
 function evolucion(items) { const out = {}; items.forEach(m => { const key = (m.fecha || '').slice(0, 10) || 'Sin fecha'; if (!out[key]) out[key] = { label: key, ingreso: 0, egreso: 0 }; out[key][m.tipo === 'INGRESO' ? 'ingreso' : 'egreso'] += m.monto || 0; }); return Object.values(out).sort((a, b) => a.label.localeCompare(b.label)); }
 
 function canvas(id) { const c = document.getElementById(id); if (!c) return null; const dpr = window.devicePixelRatio || 1; const w = c.parentElement.clientWidth || 500; const h = 250; c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px'; const ctx = c.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h); return { ctx, w, h }; }
+function cssVar(name, fallback) { const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v || fallback; }
 function dinero(v) { return '$' + Number(v || 0).toLocaleString('es-MX', { maximumFractionDigits: 0 }); }
 let pieSegments = [];
 
@@ -134,7 +135,7 @@ function dibujarEjeY(ctx, max, left, top, bottom, h) {
   ctx.font = '10px Inter, sans-serif';
   ctx.textAlign = 'right';
   ctx.fillStyle = '#64748b';
-  ctx.strokeStyle = '#e2e8f0';
+  ctx.strokeStyle = cssVar('--border', '#e2e8f0');
   for (let i = 0; i <= 4; i++) {
     const value = max * i / 4;
     const y = h - bottom - (h - bottom - top) * i / 4;
@@ -158,7 +159,7 @@ function dibujarPie(id, data, colors) {
     start += angle;
   });
   ctx.font = '12px Inter, sans-serif';
-  data.forEach((d, i) => { const y = 28 + i * 24; ctx.fillStyle = colors[i % colors.length]; ctx.fillRect(w * .55, y - 9, 10, 10); ctx.fillStyle = '#334155'; ctx.textAlign = 'left'; ctx.fillText(d.label + ' ' + dinero(d.value), w * .55 + 16, y); });
+  data.forEach((d, i) => { const y = 28 + i * 24; ctx.fillStyle = colors[i % colors.length]; ctx.fillRect(w * .55, y - 9, 10, 10); ctx.fillStyle = cssVar('--text', '#334155'); ctx.textAlign = 'left'; ctx.fillText(d.label + ' ' + dinero(d.value), w * .55 + 16, y); });
   const c = document.getElementById(id);
   c.style.cursor = 'pointer';
   c.onclick = event => {
@@ -176,7 +177,7 @@ function dibujarBarras(id, data) {
   const max = Math.max(...data.map(d => Math.max(d.ingreso, d.egreso)), 1); const bw = Math.max(12, (w - left - 12) / data.length / 2.8);
   dibujarEjeY(ctx, max, left, top, bottom, h);
   data.forEach((d, i) => { const center = left + (i + .5) * (w - left - 12) / data.length; [{ v: d.ingreso, color: '#10b981' }, { v: d.egreso, color: '#ef4444' }].forEach((v, j) => { const bh = v.v / max * usable; ctx.fillStyle = v.color; ctx.fillRect(center + (j - .5) * bw, h - bottom - bh, bw - 3, bh); }); ctx.fillStyle = '#64748b'; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(d.label).slice(0, 12), center, h - 12); });
-  ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, h - bottom); ctx.lineTo(w - 8, h - bottom); ctx.stroke();
+  ctx.strokeStyle = cssVar('--border', '#cbd5e1'); ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, h - bottom); ctx.lineTo(w - 8, h - bottom); ctx.stroke();
 }
 
 function dibujarLinea(id, data) {

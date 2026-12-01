@@ -14,6 +14,12 @@ const Auth = {
        if (icon) icon.className = input.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
        toggle.setAttribute('aria-label', input.type === 'password' ? 'Mostrar contraseña' : 'Ocultar contraseña');
     });
+    window.addEventListener('session-expired', () => {
+      const dashboardVisible = !document.getElementById('dashboard-view')?.classList.contains('d-none');
+      if (!dashboardVisible) return;
+      this.showLogin();
+      Utils.showToast('Tu sesión expiró. Inicia sesión de nuevo.', 'warning');
+    });
     this.checkAuthStatus();
   },
 

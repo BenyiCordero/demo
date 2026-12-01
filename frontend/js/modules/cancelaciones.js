@@ -1,6 +1,8 @@
 let state = { pendientes: [], historial: [], historialTabCargado: false };
 
 export function init() {
+  // el módulo se importa una sola vez pero el HTML se recrea en cada visita: reiniciar el estado
+  state = { pendientes: [], historial: [], historialTabCargado: false };
   if (!Utils.hasPermiso('CANCELACIONES_VER')) {
     const body = document.getElementById('cancelacionesBody');
     if (body) {
@@ -55,6 +57,7 @@ async function cargarPendientes() {
 
 function renderTable() {
   const body = document.getElementById('cancelacionesBody');
+  if (!body) return; // la respuesta llegó después de salir de esta pantalla
   document.getElementById('cancelStatsRow')?.classList.remove('d-none');
   const pendientes = (document.getElementById('cancelStatsPendientes'));
   if (pendientes) pendientes.textContent = state.pendientes.length;
@@ -108,6 +111,7 @@ async function cargarHistorial() {
 
 function renderHistorial(list) {
   const body = document.getElementById('cancelHistorialBody');
+  if (!body) return; // la respuesta llegó después de salir de esta pantalla
   if (!list || list.length === 0) {
     body.innerHTML = '<tr><td colspan="10"><div class="empty-state"><i class="fas fa-history"></i><p>Sin ventas canceladas</p></div></td></tr>';
     return;

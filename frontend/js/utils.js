@@ -402,25 +402,51 @@ const Utils = {
       dropdown.style.width = rect.width + 'px';
     };
 
-    const abrirDropdown = function () {
-      buildOptions(input.value);
+    // filtrar=false: lista completa (al hacer foco/clic). filtrar=true: solo al escribir.
+    const abrirDropdown = function (filtrar) {
+      buildOptions(filtrar === true ? input.value : '');
       posicionarDropdown();
       dropdown.classList.add('show');
       wrapper.classList.add('show');
     };
 
-    input.addEventListener('focus', abrirDropdown);
+    const abrirCompleto = function () {
+      abrirDropdown(false);
+      input.select(); // al escribir se reemplaza el texto actual
+    };
+    const cerrarDropdown = function () {
+      dropdown.classList.remove('show');
+      wrapper.classList.remove('show');
+    };
+
+    // Comportamiento de select normal: clic abre/cierra. El primer clic dispara foco (abre)
+    // y luego click; ese click no debe volver a cerrarlo.
+    let abiertoPorFoco = false;
+    input.addEventListener('focus', function () {
+      abrirCompleto();
+      abiertoPorFoco = true;
+    });
+    input.addEventListener('click', function () {
+      if (abiertoPorFoco) { abiertoPorFoco = false; return; }
+      if (dropdown.classList.contains('show')) cerrarDropdown();
+      else abrirCompleto();
+    });
 
     input.addEventListener('input', Utils.debounce(function () {
-      abrirDropdown();
+      abrirDropdown(true);
     }, 200));
 
-    window.addEventListener('scroll', function () {
+    // Las páginas se reemplazan al navegar: el listener se retira solo cuando el campo ya no está en el DOM.
+    const reposicionar = function () {
+      if (!input.isConnected) {
+        window.removeEventListener('scroll', reposicionar, true);
+        window.removeEventListener('resize', reposicionar);
+        return;
+      }
       if (dropdown.classList.contains('show')) posicionarDropdown();
-    }, true);
-    window.addEventListener('resize', function () {
-      if (dropdown.classList.contains('show')) posicionarDropdown();
-    });
+    };
+    window.addEventListener('scroll', reposicionar, true);
+    window.addEventListener('resize', reposicionar);
 
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { dropdown.classList.remove('show'); wrapper.classList.remove('show'); }
@@ -433,6 +459,7 @@ const Utils = {
     });
 
     input.addEventListener('blur', function () {
+      abiertoPorFoco = false;
       setTimeout(function () { dropdown.classList.remove('show'); wrapper.classList.remove('show'); }, 200);
     });
 

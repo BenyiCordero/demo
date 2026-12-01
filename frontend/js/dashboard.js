@@ -199,3 +199,19 @@ const Dashboard = {
     }
   },
 };
+
+// Salvaguarda global: esta app es de una sola página y nunca usa el envío nativo de formularios.
+// Si un formulario se envía (p. ej. al presionar Enter en un campo) y su módulo no lo manejó,
+// se evita la recarga de la página y Enter equivale al botón principal del modal.
+document.addEventListener('submit', event => {
+  if (event.defaultPrevented) return;
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  event.preventDefault();
+  const modal = form.closest('.modal');
+  if (!modal) return;
+  const botones = Array.from(modal.querySelectorAll('.modal-footer button'))
+    .filter(b => !b.hasAttribute('data-bs-dismiss') && !b.disabled && b.offsetParent !== null);
+  const principal = botones[botones.length - 1];
+  if (principal) principal.click();
+});

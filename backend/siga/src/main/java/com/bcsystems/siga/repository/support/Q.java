@@ -28,9 +28,25 @@ public final class Q {
         return s != null && !s.isBlank();
     }
 
-    /** "Contiene", sin distinguir mayúsculas, con el texto escapado (no es una regex del usuario). */
+    /**
+     * "Contiene", sin distinguir mayúsculas ni acentos (como la colación de MySQL): "lopez" encuentra "López".
+     * El texto del usuario se escapa; nunca se interpreta como expresión regular.
+     */
     public static Pattern contains(String s) {
-        return Pattern.compile(Pattern.quote(s.trim()), Pattern.CASE_INSENSITIVE);
+        String base = java.text.Normalizer.normalize(s.trim(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        StringBuilder rx = new StringBuilder();
+        for (char c : base.toCharArray()) {
+            switch (Character.toLowerCase(c)) {
+                case 'a' -> rx.append("[aáàäâãÁÀÄÂÃ]");
+                case 'e' -> rx.append("[eéèëêÉÈËÊ]");
+                case 'i' -> rx.append("[iíìïîÍÌÏÎ]");
+                case 'o' -> rx.append("[oóòöôõÓÒÖÔÕ]");
+                case 'u' -> rx.append("[uúùüûÚÙÜÛ]");
+                case 'n' -> rx.append("[nñNÑ]");
+                default -> rx.append(Pattern.quote(String.valueOf(c)));
+            }
+        }
+        return Pattern.compile(rx.toString(), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     }
 
     /** Añade {@code campo = valor} solo si valor no es null. */

@@ -641,7 +641,7 @@ async function verDetalle(id) {
     html += '<div class="text-end mt-3"><span class="fw-bold fs-5" style="color:var(--primary)">Total: ' + Utils.formatMonto(c.total) + '</span></div>';
 
     if (c.nota) {
-      html += '<div class="mt-3 p-3 rounded small" style="background:#fff8e6;border:1px solid #f0d58c"><strong>Nota:</strong> ' + Utils.esc(c.nota) + '</div>';
+      html += '<div class="mt-3 p-3 rounded small" style="background:var(--warning-light);border:1px solid var(--warning)"><strong>Nota:</strong> ' + Utils.esc(c.nota) + '</div>';
     }
 
     document.getElementById('cotDetalleBody').innerHTML = html;

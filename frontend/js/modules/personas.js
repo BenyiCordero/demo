@@ -287,6 +287,17 @@ function seleccionarModuloPermiso(moduloCheck) {
   sincronizarChecksModulosPermiso(grupo.closest('#personaPermisosAdicionales'));
 }
 
+// Selecciona un rol y muestra su nombre en el buscador del selector.
+// No usar Utils.updateSearchableOptions aquí: vacía la selección en vez de mostrarla.
+function fijarRol(idRol) {
+  const sel = document.getElementById('personaRol');
+  if (!sel) return;
+  sel.value = idRol != null ? String(idRol) : '';
+  const input = sel.parentElement.querySelector('.searchable-input');
+  const opt = sel.options[sel.selectedIndex];
+  if (input) input.value = opt && opt.value ? opt.text : '';
+}
+
 function abrirModal(id) {
   state.editingId = id;
   const modal = new bootstrap.Modal(document.getElementById('personaModal'));
@@ -302,8 +313,7 @@ function abrirModal(id) {
       document.getElementById('personaNombre').value = p.nombre || '';
       document.getElementById('personaApellido').value = p.apellido || '';
       document.getElementById('personaUsuario').value = p.usuario || '';
-      document.getElementById('personaRol').value = p.rol && p.rol.idRol;
-      Utils.updateSearchableOptions('personaRol');
+      fijarRol(p.rol && p.rol.idRol);
       document.getElementById('personaPassword').required = false;
       document.getElementById('personaActiva').checked = p.activa !== false;
       renderPermisosAdicionales(p.rol ? p.rol.idRol : null, p.permisosAdicionales || []);
@@ -311,7 +321,9 @@ function abrirModal(id) {
   } else {
     document.getElementById('personaPassword').required = true;
     document.getElementById('personaActiva').checked = true;
-    const primerRol = (roles || [])[0];
+    // primer rol activo: es el que el navegador deja seleccionado al ignorar los inactivos
+    const primerRol = (roles || []).find(r => r.activo !== false);
+    fijarRol(primerRol ? primerRol.idRol : null);
     renderPermisosAdicionales(primerRol ? primerRol.idRol : null, []);
   }
 

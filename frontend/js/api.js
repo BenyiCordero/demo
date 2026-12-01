@@ -39,6 +39,12 @@ const API = (() => {
     ['authToken', 'refreshToken', 'username', 'userNombre', 'userRol'].forEach(key => localStorage.removeItem(key));
   }
 
+  // La renovación falló: se limpia la sesión y se avisa a la app para que muestre el login.
+  function sesionExpirada() {
+    clearAuthState();
+    window.dispatchEvent(new Event('session-expired'));
+  }
+
   function setSession(data) { session = data || null; }
 
   async function refresh() {
@@ -85,7 +91,7 @@ const API = (() => {
         await refresh();
         return request(endpoint, options, false);
       } catch (_) {
-        clearAuthState();
+        sesionExpirada();
         throw new Error('Sesión expirada');
       }
     }
@@ -106,7 +112,12 @@ const API = (() => {
       headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || csrfToken }
     });
     if (response.status === 401 && retry) {
-      await refresh();
+      try {
+        await refresh();
+      } catch (_) {
+        sesionExpirada();
+        throw new Error('Sesión expirada');
+      }
       return upload(endpoint, formData, false);
     }
     if (!response.ok) throw new Error('Error al subir archivo');

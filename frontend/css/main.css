@@ -95,6 +95,7 @@ button, input, select, textarea { font: inherit; }
 :root[data-theme="dark"] .modal-body,
 :root[data-theme="dark"] .modal-footer,
 :root[data-theme="dark"] .form-text { color: var(--text-secondary) !important; }
+:root[data-theme="dark"] .card,
 :root[data-theme="dark"] .panel-card,
 :root[data-theme="dark"] .stat-card,
 :root[data-theme="dark"] .pos-panel,
@@ -514,3 +515,114 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .productos-tree-header { padding: 0 14px; }
   .producto-tree-root { padding: 8px; }
 }
+
+/* ===== Selector con búsqueda (Utils.makeSearchableSelect) ===== */
+.searchable-wrapper { position: relative; z-index: 1; }
+.searchable-wrapper.show,
+.searchable-wrapper:focus-within { z-index: 3000; }
+/* el <select> real queda oculto; se muestra el input buscable */
+.searchable-original { display: none !important; }
+.searchable-input { cursor: pointer; }
+.searchable-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1060;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  margin-top: 2px;
+}
+.searchable-dropdown.show { display: block; }
+.filter-bar > div,
+.filter-bar .searchable-wrapper { position: relative; z-index: auto; }
+.filter-bar > div:focus-within { z-index: 3000; }
+.searchable-option {
+  padding: 0.55rem 1rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.12s ease;
+  border-bottom: 1px solid var(--border-light);
+}
+.searchable-option:last-child { border-bottom: none; }
+.searchable-option:hover { background: var(--primary-light); }
+.searchable-option.disabled { color: var(--text-muted); cursor: default; font-style: italic; }
+
+/* ===== Reglas recuperadas (se perdieron en el commit "polish dark mode") ===== */
+.bg-primary-light { background-color: var(--primary-light) !important; }
+.stat-info { min-width: 0; }
+.fin-breakdown-card { cursor: pointer; position: relative; }
+.fin-breakdown-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.fin-breakdown-arrow { margin-left: auto; color: var(--text-muted); font-size: .75rem; }
+.permisos-cell { max-width: 280px; }
+.permiso-grupo-header { display: flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 600; text-transform: uppercase; color: var(--primary); margin-bottom: .25rem; }
+.permiso-grupo-items { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* encabezado de columnas del árbol de productos */
+.productos-tree-header .th-img { width: 40px; flex-shrink: 0; }
+.productos-tree-header .th-sku { width: 130px; flex-shrink: 0; }
+.productos-tree-header .th-nombre { flex: 1; min-width: 0; }
+.productos-tree-header .th-unidad { width: 80px; flex-shrink: 0; text-align: center; }
+.productos-tree-header .th-stock { width: 80px; flex-shrink: 0; text-align: right; }
+.productos-tree-header .th-precio { width: 90px; flex-shrink: 0; text-align: right; }
+.productos-tree-header .th-estado { width: 80px; flex-shrink: 0; text-align: center; }
+.productos-tree-header .th-acciones { width: 100px; flex-shrink: 0; }
+
+/* galería multimedia de productos */
+.producto-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.producto-media-preview { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 7px; background: var(--bg); }
+.producto-media-preview img,
+.producto-media-preview video { width: 100%; height: 100%; object-fit: cover; }
+.producto-media-document { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; font-size: .85rem; }
+.producto-media-document i { font-size: 2.8rem; color: #dc3545; }
+.producto-media-order,
+.producto-media-primary { position: absolute; top: 7px; padding: 3px 7px; border-radius: 999px; color: #fff; font-size: .68rem; font-weight: 600; }
+.producto-media-order { left: 7px; background: rgba(0,0,0,.6); }
+.producto-media-primary { right: 7px; background: var(--primary); }
+:root[data-theme="dark"] .producto-media-primary { color: #111; }
+
+/* punto de venta */
+.pos-panel-totals { flex-shrink: 0; }
+.pos-panel-product-search { position: relative; }
+.pos-cart-qty-btn { width: 26px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: none; font-size: .75rem; cursor: pointer; transition: all .12s; }
+.pos-cart-remove { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 2px 6px; font-size: .85rem; }
+.pos-cart-remove:hover { color: var(--danger); }
+.pos-cart-price { background: none; border: none; color: var(--info); cursor: pointer; padding: 2px 5px; font-size: .85rem; border-radius: 4px; transition: all .12s; }
+.pos-cart-price:hover { color: var(--primary); background: var(--info-light); }
+.cot-cart-remove { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 2px 6px; font-size: .85rem; border-radius: 4px; transition: all .15s; }
+.cot-cart-remove:hover { color: var(--danger); background: var(--danger-light); }
+.pos-panel-espera-tabs { flex-shrink: 0; padding: 6px 12px; overflow-x: auto; }
+.pos-panel-espera-tabs .nav-tabs { border-bottom: none; flex-wrap: nowrap; }
+.pos-panel-espera-tabs .nav-tabs .nav-link { padding: 3px 10px; margin-bottom: 2px; }
+.pos-panel-espera-tabs .pos-espera-item { display: inline-flex; align-items: center; }
+.pos-panel-espera-tabs .pos-espera-close { border: none; background: transparent; color: var(--text-muted); font-size: .6rem; padding: 2px 5px; margin-left: -4px; border-radius: 50%; line-height: 1; cursor: pointer; opacity: .7; transition: all .15s ease; }
+.pos-panel-espera-tabs .pos-espera-close:hover { color: var(--danger); opacity: 1; background: var(--danger-light); }
+.pos-panel-espera.d-none,
+.pos-panel-espera-tabs.d-none { display: none; }
+
+/* cámara para INE */
+.ine-video { width: 100%; height: 100%; object-fit: cover; }
+.ine-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ine-cam-placeholder { color: var(--text-muted); font-size: .85rem; text-align: center; padding: 1rem; }
+
+/* ===== Utilidades usadas por varias páginas ===== */
+.table-row-warning > td { background: var(--warning-light) !important; }
+.panel-card-header { border-bottom: 1px solid var(--border); }
+.filter-bar-5cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; align-items: end; }
+@media (max-width: 991px) { .filter-bar-5cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.w-40 { width: 40% !important; }
+.filter-bar-5cols .form-control, .filter-bar-5cols .form-select { min-width: 0; }
+
+/* ===== Modo oscuro: componentes Bootstrap que quedaban claros ===== */
+:root[data-theme="dark"] .bg-light,
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="dark"] .table-light,
+:root[data-theme="dark"] .list-group-item { background-color: var(--surface-soft) !important; color: var(--text) !important; border-color: var(--border) !important; }
+/* text-dark sobre insignias de color: mantener texto oscuro legible */
+:root[data-theme="dark"] .badge.text-dark { color: #111 !important; }
