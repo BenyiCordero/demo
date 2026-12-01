@@ -1,4 +1,30 @@
-<div id="pos-interface">
+<div id="pos-selector" class="pos-selector d-none">
+  <div class="pos-selector-card">
+    <div class="text-center mb-4">
+      <i class="fas fa-cash-register pos-selector-icon"></i>
+      <h4 class="fw-bold mt-2 mb-1">Selecciona sucursal y caja</h4>
+      <p class="text-muted mb-0">Elige dónde vas a vender para entrar al punto de venta.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="posSelSucursal">Sucursal</label>
+        <select class="form-select form-select-lg" id="posSelSucursal"></select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="posSelCaja">Caja</label>
+        <select class="form-select form-select-lg" id="posSelCaja"></select>
+      </div>
+    </div>
+    <div class="pos-selector-info mt-3" id="posSelInfo"></div>
+    <div class="d-grid mt-4">
+      <button type="button" class="btn btn-primary btn-lg ripple" id="btnPosSelEntrar" disabled>
+        <i class="fas fa-door-open me-2"></i><span id="btnPosSelEntrarTexto">Entrar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="pos-interface" class="d-none">
   <div class="pos-layout">
     <div class="pos-left">
       <div class="pos-panel pos-panel-client">

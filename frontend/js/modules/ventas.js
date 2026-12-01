@@ -54,7 +54,7 @@ export function init() {
   if (lastCajaId) {
     autoEntrarCaja(lastCajaId);
   } else {
-    entrarCajaNormal();
+    mostrarSelectorCaja();
   }
 }
 
@@ -62,47 +62,120 @@ async function autoEntrarCaja(id) {
   try {
     const caja = await API.get('/cajas/' + id);
     if (caja.estado === 'ABIERTA') {
-      state.caja = caja;
-      iniciarPOS();
-      actualizarCajaInfo();
+      entrarACaja(caja);
       return;
     }
   } catch (_) {}
-  entrarCajaNormal();
+  localStorage.removeItem('lastCajaId');
+  mostrarSelectorCaja();
 }
 
-async function entrarCajaNormal() {
+// Deja la caja elegida como activa y arranca el punto de venta.
+function entrarACaja(caja) {
+  state.caja = caja;
+  localStorage.setItem('lastCajaId', caja.idCaja);
+  if (caja.idSucursal) localStorage.setItem('lastSucursalId', caja.idSucursal);
+  document.getElementById('pos-selector')?.classList.add('d-none');
+  iniciarPOS();
+  actualizarCajaInfo();
+}
+
+// ---- Selector de sucursal y caja ----
+const selectorCajas = { cajas: [] };
+
+async function mostrarSelectorCaja() {
+  detenerPollingCaja();
+  window.__cajaAbierta = false;
+  document.getElementById('pos-interface')?.classList.add('d-none');
+  const panel = document.getElementById('pos-selector');
+  if (!panel) return;
+  panel.classList.remove('d-none');
+  const info = document.getElementById('posSelInfo');
   try {
     const cajas = await API.get('/cajas');
-    const caja = (cajas || []).find(c => (c.tipo || 'NORMAL') === 'NORMAL');
-    if (!caja) {
-      Utils.showToast('No hay caja normal configurada', 'error');
-      return;
+    selectorCajas.cajas = (cajas || []).filter(c => (c.tipo || 'NORMAL') === 'NORMAL' && c.activa !== false);
+  } catch (err) {
+    selectorCajas.cajas = [];
+    if (info) info.textContent = err.message || 'No se pudieron cargar las cajas';
+  }
+  if (!selectorCajas.cajas.length) {
+    document.getElementById('posSelSucursal').innerHTML = '';
+    document.getElementById('posSelCaja').innerHTML = '';
+    document.getElementById('btnPosSelEntrar').disabled = true;
+    if (info && !info.textContent) info.textContent = 'No hay cajas configuradas. Créalas en Cajas.';
+    return;
+  }
+  const sucursales = new Map();
+  selectorCajas.cajas.forEach(c => sucursales.set(c.idSucursal, c.sucursalNombre || ('Sucursal ' + c.idSucursal)));
+  const selSuc = document.getElementById('posSelSucursal');
+  selSuc.innerHTML = Array.from(sucursales, ([id, nombre]) =>
+    '<option value="' + id + '">' + Utils.esc(nombre) + '</option>').join('');
+  const ultima = localStorage.getItem('lastSucursalId');
+  if (ultima && sucursales.has(Number(ultima))) selSuc.value = ultima;
+  llenarCajasDeSucursal();
+}
+
+function llenarCajasDeSucursal() {
+  const idSuc = Number(document.getElementById('posSelSucursal').value);
+  const cajas = selectorCajas.cajas.filter(c => c.idSucursal === idSuc);
+  const selCaja = document.getElementById('posSelCaja');
+  selCaja.innerHTML = cajas.map(c =>
+    '<option value="' + c.idCaja + '">' + Utils.esc(c.nombre || ('Caja ' + c.idCaja)) +
+    (c.estado === 'ABIERTA' ? ' (abierta)' : ' (cerrada)') + '</option>').join('');
+  const ultima = localStorage.getItem('lastCajaId');
+  if (ultima && cajas.some(c => String(c.idCaja) === ultima)) selCaja.value = ultima;
+  actualizarInfoSelector();
+}
+
+function actualizarInfoSelector() {
+  const idCaja = Number(document.getElementById('posSelCaja').value);
+  const caja = selectorCajas.cajas.find(c => c.idCaja === idCaja);
+  const info = document.getElementById('posSelInfo');
+  const boton = document.getElementById('btnPosSelEntrar');
+  const texto = document.getElementById('btnPosSelEntrarTexto');
+  if (!caja) {
+    if (info) info.textContent = '';
+    boton.disabled = true;
+    return;
+  }
+  const abierta = caja.estado === 'ABIERTA';
+  info.innerHTML = abierta
+    ? '<i class="fas fa-circle text-success me-1"></i> Caja <strong>abierta</strong> — saldo actual: <strong>' + Utils.formatMonto(caja.saldoActual || 0) + '</strong>'
+    : '<i class="fas fa-circle text-secondary me-1"></i> Caja <strong>cerrada</strong>. Al entrar se te pedirá el efectivo inicial.';
+  texto.textContent = abierta ? 'Entrar a la caja' : 'Abrir caja y entrar';
+  boton.disabled = false;
+}
+
+async function confirmarSelectorCaja() {
+  const idCaja = Number(document.getElementById('posSelCaja').value);
+  const caja = selectorCajas.cajas.find(c => c.idCaja === idCaja);
+  if (!caja) return;
+  const boton = document.getElementById('btnPosSelEntrar');
+  boton.disabled = true;
+  try {
+    if (caja.estado !== 'ABIERTA') {
+      const saldo = await Utils.promptInput('Abrir Caja', '\u00bfCon cu\u00e1nto efectivo comienzas?', '');
+      if (saldo === null) return;
+      const saldoInicial = parseFloat(saldo);
+      if (!Number.isFinite(saldoInicial) || saldoInicial <= 0) {
+        Utils.showToast('El saldo inicial debe ser mayor que cero', 'warning');
+        return;
+      }
+      await API.post('/cajas/' + caja.idCaja + '/apertura', { saldoInicial });
+      Utils.showToast('Caja abierta exitosamente', 'success');
     }
-    if (caja.estado === 'ABIERTA') {
-      state.caja = caja;
-      localStorage.setItem('lastCajaId', caja.idCaja);
-      iniciarPOS();
-      actualizarCajaInfo();
-      return;
-    }
-    const saldo = await Utils.promptInput('Abrir Caja', '\u00bfCon cu\u00e1nto efectivo comienzas?', '0');
-    if (saldo === null) return;
-    const saldoInicial = parseFloat(saldo);
-    if (!Number.isFinite(saldoInicial) || saldoInicial <= 0) {
-      Utils.showToast('El saldo inicial debe ser mayor que cero', 'warning');
-      return;
-    }
-    await API.post('/cajas/' + caja.idCaja + '/apertura', { saldoInicial });
-    state.caja = await API.get('/cajas/' + caja.idCaja);
-    localStorage.setItem('lastCajaId', caja.idCaja);
-    Utils.showToast('Caja abierta exitosamente', 'success');
-    iniciarPOS();
-    actualizarCajaInfo();
-  } catch (err) { Utils.showToast(err.message, 'error'); }
+    entrarACaja(await API.get('/cajas/' + caja.idCaja));
+  } catch (err) {
+    Utils.showToast(err.message, 'error');
+  } finally {
+    boton.disabled = false;
+  }
 }
 
 function bindEvents() {
+  document.getElementById('posSelSucursal')?.addEventListener('change', llenarCajasDeSucursal);
+  document.getElementById('posSelCaja')?.addEventListener('change', actualizarInfoSelector);
+  document.getElementById('btnPosSelEntrar')?.addEventListener('click', confirmarSelectorCaja);
   document.getElementById('btnCobrarPOS')?.addEventListener('click', cobrarVenta);
   document.getElementById('btnConfirmarCobroPOS')?.addEventListener('click', confirmarCobro);
   document.getElementById('btnImprimirPOS')?.addEventListener('click', imprimirVentaPendiente);
@@ -178,10 +251,6 @@ function bindEvents() {
   document.getElementById('posFilterCategoria')?.addEventListener('change', () => buscarProductos());
 
   document.getElementById('posCliente')?.addEventListener('change', onPosClienteChange);
-}
-
-async function mostrarSelectorCaja() {
-  entrarCajaNormal();
 }
 
 async function cargarProductosParaVenta() {
@@ -1792,7 +1861,7 @@ async function realizarCorte() {
     if (cortePrint) imprimirTicketCorte(cortePrint);
     localStorage.removeItem('lastCajaId');
     state.caja = null;
-    entrarCajaNormal();
+    mostrarSelectorCaja();
   } catch (err) { Utils.showToast(err.message, 'error'); }
 }
 
@@ -2129,26 +2198,27 @@ async function realizarVentaRapida() {
 
 async function abandonarCaja() {
   if (state.cart.length > 0) {
-    const ok = await Utils.confirm('Carrito lleno',
-      'Tienes productos en el carrito. \u00bfAbandonar de todas formas?');
+    const ok = await Utils.confirm(
+      'Tienes productos en el carrito. \u00bfAbandonar de todas formas?', 'Carrito lleno');
     if (!ok) return;
   }
   try {
     const pendientes = await API.get('/gastos/pendientes/' + state.caja.idCaja + '/count');
     if (pendientes > 0) {
-      const ok = await Utils.confirm('Gastos Pendientes',
-        'Hay ' + pendientes + ' gasto(s) pendiente(s) por autorizar. \u00bfAbandonar caja de todas formas?');
+      const ok = await Utils.confirm(
+        'Hay ' + pendientes + ' gasto(s) pendiente(s) por autorizar. \u00bfAbandonar caja de todas formas?',
+        'Gastos Pendientes');
       if (!ok) return;
     }
   } catch (_) {}
-  window.__cajaAbierta = false;
   detenerPollingCaja();
   localStorage.removeItem('lastCajaId');
   await limpiarCart();
   state.caja = null;
   state.reanudandoVentaId = null;
   state.esperaVentas = [];
-  entrarCajaNormal();
+  // La caja sigue abierta en el servidor: solo se sale del punto de venta y se vuelve a elegir.
+  mostrarSelectorCaja();
 }
 
 function abrirClienteModal() {
