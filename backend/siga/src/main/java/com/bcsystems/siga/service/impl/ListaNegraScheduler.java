@@ -32,7 +32,7 @@ public class ListaNegraScheduler {
         int diasLimite = configuracionService.getValorInt("diasListaNegra", 90);
         LocalDateTime ahora = LocalDateTime.now();
 
-        List<Cliente> candidatos = clienteRepository.findActivos(null).stream()
+        List<Cliente> candidatos = clienteRepository.findActivos(org.springframework.data.domain.Pageable.unpaged()).stream()
                 .filter(c -> Boolean.TRUE.equals(c.getTieneCredito()))
                 .filter(c -> (c.getSaldoActual() == null || c.getSaldoActual() > 0))
                 .filter(c -> !Boolean.TRUE.equals(c.getEnListaNegra()))

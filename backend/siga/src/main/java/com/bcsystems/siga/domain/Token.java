@@ -49,6 +49,10 @@ public class Token {
     @DBRef(lazy = true)
     private Persona persona;
 
+    /** Vencimiento del refresh token; Mongo borra el documento 1 día después (índice TTL). */
+    @Indexed(expireAfter = "1d")
+    private java.time.Instant expiraEn;
+
     // --- Desnormalizados (ver @RefValue): permiten consultar por id a través de @DBRef ---
     @RefValue("persona.idPersona")
     @Indexed

@@ -185,6 +185,7 @@ public class AuthService {
         token.setRefreshTokenHash(jwtService.hashToken(refreshToken));
         token.setToken(null);
         token.setRefreshToken(null);
+        token.setExpiraEn(java.time.Instant.now().plusMillis(jwtService.getRefreshExpiration()));
         tokenRepository.save(token);
         return new AuthSession(buildAuthResponse(persona), accessToken, refreshToken);
     }
